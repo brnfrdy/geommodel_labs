@@ -1,0 +1,19 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+body { display: flex; height: 100vh; background: #f0f0f0; }
+.container { display: flex; width: 100%; padding: 10px; gap: 10px; }
+.canvas-container { flex: 1; background: #fff; border: 1px solid #ccc; position: relative; }
+canvas { display: block; width: 100%; height: 100%; }
+.sidebar { width: 300px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.panel { background: #fff; border: 1px solid #ccc; padding: 10px; display: flex; flex-direction: column; gap: 5px; }
+.panel h3 { font-size: 14px; margin-bottom: 5px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 3px; }
+label { display: flex; justify-content: space-between; font-size: 12px; align-items: center; }
+input { width: 60px; padding: 2px; border: 1px solid #aaa; }
+button { padding: 5px; cursor: pointer; background: #e0e0e0; border: 1px solid #999; margin-top: 5px; font-size: 12px; }
+button:hover { background: #d0d0d0; }
+canvas { touch-action: none; }
+.tabs { display: flex; gap: 2px; }
+.tab-btn { flex: 1; margin-top: 0; }
+.tab-btn.active { background: #fff; border-bottom-color: #fff; font-weight: bold; }
+.tab-panel { display: none; }
+.tab-panel.active { display: flex; }
+small { font-size: 11px; color: #666; }
