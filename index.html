@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Modelling - Lab 1</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="canvas-container">
+            <canvas id="canvas" width="800" height="600"></canvas>
+        </div>
+        <div class="sidebar">
+            <div class="panel">
+                <h3>Параметри фігури</h3>
+                <label>Центральний отвір: <input type="number" id="d_inner" value="90"></label>
+                <label>Малі отвори: <input type="number" id="d_outer" value="28"></label>
+                <label>Вушка: <input type="number" id="d_corners" value="48"></label>
+                <label>Коло отворів: <input type="number" id="d_centers" value="200"></label>
+                <label>Щільність (px/cm): <input type="number" id="px_per_cm" value="20"></label>
+                <label style="justify-content: flex-start; gap: 5px; margin-top: 5px;">
+                    <input type="checkbox" id="show_pivot" checked> Показати точку обертання
+                </label>
+                <button id="btn_default_figure">Фігура за замовчуванням</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="tab_euclid">Евклідові</button>
+                <button class="tab-btn" data-tab="tab_affine">Афінні</button>
+                <button class="tab-btn" data-tab="tab_proj">Проективні</button>
+            </div>
+
+            <div class="panel tab-panel active" id="tab_euclid">
+                <h3>Евклідові</h3>
+                <label>dx: <input type="number" id="t_dx" value="0"></label>
+                <label>dy: <input type="number" id="t_dy" value="0"></label>
+                <label>Кут (deg): <input type="number" id="t_angle" value="0"></label>
+                <label>Pivot X: <input type="number" id="t_px" value="100"></label>
+                <label>Pivot Y: <input type="number" id="t_py" value="100"></label>
+                <button id="btn_pivot_center">Pivot у центр фігури</button>
+                <button id="btn_apply_euclid">Зсув + обертання</button>
+                <label>Sx: <input type="number" id="s_x" value="1" step="0.1"></label>
+                <label>Sy: <input type="number" id="s_y" value="1" step="0.1"></label>
+                <button id="btn_apply_scale">Масштаб відносно pivot</button>
+                <button id="btn_apply_symmetry">Симетрія відносно pivot</button>
+            </div>
+
+            <div class="panel tab-panel" id="tab_affine">
+                <h3>Афінні (Базис)</h3>
+                <small>Одиничні точки осей у пікселях (діляться на px/cm); тотожне перетворення: Xx = Yy = px/cm. Кожне застосування замінює попереднє.</small>
+                <label>Xx: <input type="number" id="a_xx" value="10" step="0.1"></label>
+                <label>Xy: <input type="number" id="a_xy" value="0" step="0.1"></label>
+                <label>Yx: <input type="number" id="a_yx" value="0" step="0.1"></label>
+                <label>Yy: <input type="number" id="a_yy" value="10" step="0.1"></label>
+                <label>Ox: <input type="number" id="a_ox" value="0"></label>
+                <label>Oy: <input type="number" id="a_oy" value="0"></label>
+                <button id="btn_apply_affine">Застосувати афінні</button>
+            </div>
+
+            <div class="panel tab-panel" id="tab_proj">
+                <h3>Проективні (Ваги)</h3>
+                <small>Кінці осей X, Y і початок у пікселях, ваги (Рис. 9 завдання: 150, 0, 0, 200, 0, 0, 10, 1, 500). Кожне застосування замінює попереднє.</small>
+                <label>Xx: <input type="number" id="p_xx" value="100"></label>
+                <label>Xy: <input type="number" id="p_xy" value="0"></label>
+                <label>Yx: <input type="number" id="p_yx" value="0"></label>
+                <label>Yy: <input type="number" id="p_yy" value="200"></label>
+                <label>Ox: <input type="number" id="p_ox" value="0"></label>
+                <label>Oy: <input type="number" id="p_oy" value="0"></label>
+                <label>w_x: <input type="number" id="p_wx" value="10" step="0.1"></label>
+                <label>w_y: <input type="number" id="p_wy" value="10" step="0.1"></label>
+                <label>w_0: <input type="number" id="p_w0" value="1000" step="0.1"></label>
+                <button id="btn_apply_proj">Застосувати проективні</button>
+            </div>
+
+            <div class="panel">
+                <button id="btn_reset">Скинути всі налаштування</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="src/math/Matrix.js"></script>
+    <script src="src/math/Vector.js"></script>
+    <script src="src/math/Transformations.js"></script>
+    <script src="src/core/Shape.js"></script>
+    <script src="src/core/Grid.js"></script>
+    <script src="src/core/Scene.js"></script>
+    <script src="src/render/CanvasRenderer.js"></script>
+    <script src="src/app/UIController.js"></script>
+    <script src="src/app/main.js"></script>
+</body>
+</html>
