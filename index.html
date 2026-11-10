@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geometric Modelling - Lab 1</title>
+    <title>Geometric Modelling</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,16 +13,50 @@
         </div>
         <div class="sidebar">
             <div class="panel">
+                <label>Фігура:
+                    <select id="figure_select">
+                        <option value="plate">Деталь (ЛР1)</option>
+                        <option value="cardioid">Кардіоїда (ЛР2)</option>
+                    </select>
+                </label>
+                <label>Щільність (px/cm): <input type="number" id="px_per_cm" value="20"></label>
+                <label style="justify-content: flex-start; gap: 5px; margin-top: 5px;">
+                    <input type="checkbox" id="show_pivot" checked> Показати точку обертання
+                </label>
+            </div>
+
+            <div class="panel figure-panel" id="figure_plate">
                 <h3>Параметри фігури</h3>
                 <label>Центральний отвір: <input type="number" id="d_inner" value="90"></label>
                 <label>Малі отвори: <input type="number" id="d_outer" value="28"></label>
                 <label>Вушка: <input type="number" id="d_corners" value="48"></label>
                 <label>Коло отворів: <input type="number" id="d_centers" value="200"></label>
-                <label>Щільність (px/cm): <input type="number" id="px_per_cm" value="20"></label>
-                <label style="justify-content: flex-start; gap: 5px; margin-top: 5px;">
-                    <input type="checkbox" id="show_pivot" checked> Показати точку обертання
-                </label>
                 <button id="btn_default_figure">Фігура за замовчуванням</button>
+            </div>
+
+            <div class="panel figure-panel" id="figure_cardioid">
+                <h3>Кардіоїда r = 2a(1 − cos φ)</h3>
+                <label>a (мм): <input type="number" id="c_radius" value="20" step="1"></label>
+                <label>Точка φ: <span><span id="c_angle_value">120</span>°</span></label>
+                <input type="range" id="c_point_angle" class="wide" min="1" max="359" step="1" value="120">
+                <label style="justify-content: flex-start; gap: 5px;">
+                    <input type="checkbox" id="c_show_tangent" checked> Дотична
+                </label>
+                <label style="justify-content: flex-start; gap: 5px;">
+                    <input type="checkbox" id="c_show_normal" checked> Нормаль
+                </label>
+                <button id="btn_cardioid_defaults">Параметри за замовчуванням</button>
+                <button id="btn_cardioid_animate">Анімація</button>
+                <small>Анімація змінює a від 10 до 30 мм і назад.</small>
+                <div class="results">
+                    <div>Точка (x; y): <span id="c_point"></span></div>
+                    <div>Кутовий коефіцієнт дотичної: <span id="c_slope"></span></div>
+                    <div>Довжина дуги: <span id="c_arc_length"></span></div>
+                    <div>Площа: <span id="c_area"></span></div>
+                    <div>Радіус кривини в точці: <span id="c_curvature"></span></div>
+                    <div>Точки перегину: <span id="c_inflection"></span></div>
+                    <div>Асимптоти: <span id="c_asymptotes"></span></div>
+                </div>
             </div>
 
             <div class="tabs">
@@ -83,9 +117,11 @@
     <script src="src/math/Vector.js"></script>
     <script src="src/math/Transformations.js"></script>
     <script src="src/core/Shape.js"></script>
+    <script src="src/core/Cardioid.js"></script>
     <script src="src/core/Grid.js"></script>
     <script src="src/core/Scene.js"></script>
     <script src="src/render/CanvasRenderer.js"></script>
+    <script src="src/app/CardioidControls.js"></script>
     <script src="src/app/UIController.js"></script>
     <script src="src/app/main.js"></script>
 </body>

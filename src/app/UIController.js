@@ -9,12 +9,60 @@ class UIController {
         this.initialInputValues = [...document.querySelectorAll('.sidebar input')].map(input => ({
             input, value: input.value, checked: input.checked
         }));
+        this.figures = {
+            plate: {
+                panelId: 'figure_plate',
+                centeredView: false,
+                createShape: () => new Shape(
+                    this.getValue('d_inner'),
+                    this.getValue('d_outer'),
+                    this.getValue('d_corners'),
+                    this.getValue('d_centers')
+                )
+            },
+            cardioid: new CardioidControls(this)
+        };
+        this.activeFigure = this.figures[document.getElementById('figure_select').value];
         this.bindEvents();
         this.bindTabs();
         this.bindCanvasDrag();
+        this.bindFigureSelect();
 
+        this.showActiveFigurePanel();
+        this.resetView();
         this.updateGeometryAndRender();
         this.pivotToCenter();
+    }
+
+    /** Перемикає фігуру випадним списком: скидає перетворення й ставить pivot у центр нової фігури. */
+    bindFigureSelect() {
+        const select = document.getElementById('figure_select');
+        select.addEventListener('change', () => {
+            this.stopFigure();
+            this.activeFigure = this.figures[select.value];
+            this.showActiveFigurePanel();
+            this.scene.reset();
+            this.resetView();
+            this.updateGeometryAndRender();
+            this.pivotToCenter();
+        });
+    }
+
+    /** Показує панель параметрів активної фігури й ховає решту. */
+    showActiveFigurePanel() {
+        document.querySelectorAll('.figure-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.id === this.activeFigure.panelId);
+        });
+    }
+
+    /** Ставить початок осей туди, де зручно дивитися на активну фігуру. */
+    resetView() {
+        this.renderer.pan = this.activeFigure.centeredView ? this.renderer.centeredPan() : { x: 0, y: 0 };
+    }
+
+    /** Зупиняє те, що активна фігура робить сама. */
+    stopFigure() {
+        if (this.activeFigure.stop) this.activeFigure.stop();
     }
 
     /** Читає число з поля; порожнє або некоректне поле дає 0. */
@@ -108,8 +156,9 @@ class UIController {
             field.input.value = field.value;
             field.input.checked = field.checked;
         });
+        this.stopFigure();
         this.scene.reset();
-        this.renderer.pan = { x: 0, y: 0 };
+        this.resetView();
         this.pixelsPerCm = this.getValue('px_per_cm');
         this.updateGeometryAndRender();
         this.pivotToCenter();
@@ -208,14 +257,15 @@ class UIController {
         this.render();
     }
 
-    /** Перебудовує деталь і сітку з полів і перемальовує; перетворення не скидає. */
+    /** Перебудовує лише фігуру й перемальовує; сітку не чіпає. */
+    updateShapeAndRender() {
+        this.scene.setShape(this.activeFigure.createShape());
+        this.render();
+    }
+
+    /** Перебудовує фігуру й сітку з полів і перемальовує; перетворення не скидає. */
     updateGeometryAndRender() {
-        this.scene.updateShapeParams(
-            this.getValue('d_inner'),
-            this.getValue('d_outer'),
-            this.getValue('d_corners'),
-            this.getValue('d_centers')
-        );
+        this.scene.setShape(this.activeFigure.createShape());
         this.scene.updateGrid(this.getValue('px_per_cm'));
         // Беремо щільність із сітки, бо вона піднімає занадто мале значення до мінімуму
         const newPixelsPerCm = this.scene.grid.pixelsPerCm;

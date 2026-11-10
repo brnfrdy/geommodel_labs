@@ -15,9 +15,12 @@ class Scene {
         this.reset();
     }
 
-    /** Перебудовує деталь з нових діаметрів; накопичені перетворення лишаються. */
-    updateShapeParams(centralHoleDiameter, smallHoleDiameter, lobeDiameter, holeCircleDiameter) {
-        this.shape = new Shape(centralHoleDiameter, smallHoleDiameter, lobeDiameter, holeCircleDiameter);
+    /**
+     * Замінює фігуру; накопичені перетворення лишаються.
+     * Фігура має поле center і метод getTransformedPaths, а getOverlays для допоміжних ліній - за потреби.
+     */
+    setShape(shape) {
+        this.shape = shape;
     }
 
     /** Перебудовує сітку з новою щільністю; координати сцени не змінюються. */
@@ -95,6 +98,8 @@ class Scene {
         };
         for (let index = tickStep; index <= this.grid.cellsX; index += tickStep) addTick(index * cellSize, 0, 'x', index * cellSize);
         for (let index = tickStep; index <= this.grid.cellsY; index += tickStep) addTick(0, index * cellSize, 'y', index * cellSize);
+        for (let index = tickStep; index <= this.grid.cellsX; index += tickStep) addTick(-index * cellSize, 0, 'x', -index * cellSize);
+        for (let index = tickStep; index <= this.grid.cellsY; index += tickStep) addTick(0, -index * cellSize, 'y', -index * cellSize);
         addTick(0, 0, 'o', 0);
         return ticks;
     }
@@ -106,8 +111,13 @@ class Scene {
         const shapeMatrix = Matrix.multiply(this.euclidMatrix, frame);
 
         const projectedPivot = Vector.project(this.pivot.x, this.pivot.y, frame);
+        const overlays = this.shape.getOverlays ? this.shape.getOverlays() : [];
         return {
             shapePaths: this.shape.getTransformedPaths(shapeMatrix, pixelsPerUnit),
+            overlays: overlays.map(overlay => ({
+                color: overlay.color,
+                paths: overlay.paths.flatMap(path => Vector.transformPolyline(path, shapeMatrix, pixelsPerUnit))
+            })),
             gridData: this.grid.getTransformedPaths(frame, pixelsPerUnit),
             ticks: this.getTicks(frame, pixelsPerUnit),
             // Pivot за горизонтом проекції не малюємо
