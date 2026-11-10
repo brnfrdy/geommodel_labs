@@ -17,3 +17,8 @@ canvas { touch-action: none; }
 .tab-panel { display: none; }
 .tab-panel.active { display: flex; }
 small { font-size: 11px; color: #666; }
+.figure-panel { display: none; }
+.figure-panel.active { display: flex; }
+select { font-size: 12px; padding: 2px; }
+input.wide { width: 100%; }
+.results { font-size: 12px; display: flex; flex-direction: column; gap: 3px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #eee; }

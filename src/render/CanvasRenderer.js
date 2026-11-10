@@ -36,6 +36,11 @@ class CanvasRenderer {
         return { x: canvasPoint.x - origin.x, y: origin.y - canvasPoint.y };
     }
 
+    /** Зсув перегляду, за якого початок осей стоїть у центрі canvas. */
+    centeredPan() {
+        return { x: this.width / 2 - 50, y: 50 - this.height / 2 };
+    }
+
     /** Зсуває перегляд; координати сцени не змінюються. */
     panBy(dx, dy) {
         this.pan.x += dx;
@@ -70,6 +75,12 @@ class CanvasRenderer {
         context.strokeStyle = '#0000ff';
         context.lineWidth = 2;
         renderData.shapePaths.forEach(path => this.drawPath(path));
+
+        renderData.overlays.forEach(overlay => {
+            context.strokeStyle = overlay.color;
+            context.lineWidth = 2;
+            overlay.paths.forEach(path => this.drawPath(path));
+        });
 
         if (renderData.pivot.show) {
             const screenPoint = this.toScreen(renderData.pivot);
