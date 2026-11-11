@@ -66,6 +66,34 @@ class Scene {
         return Vector.transform(center.x, center.y, this.euclidMatrix);
     }
 
+    /** Повне перетворення фігури: спершу евклідові, потім перетворення простору. */
+    shapeMatrix() {
+        return Matrix.multiply(this.euclidMatrix, this.frameMatrix());
+    }
+
+    /**
+     * Переводить точку фігури (мм, до перетворень) у пікселі відносно початку осей.
+     * @returns {{x: number, y: number} | null} null для точки за горизонтом проекції
+     */
+    figureToPixels(x, y) {
+        const projected = Vector.project(x, y, this.shapeMatrix());
+        if (projected === null) return null;
+        const pixelsPerUnit = this.pixelsPerUnit();
+        return { x: projected.x * pixelsPerUnit, y: projected.y * pixelsPerUnit };
+    }
+
+    /**
+     * Переводить пікселі відносно початку осей у координати фігури до всіх перетворень.
+     * @returns {{x: number, y: number} | null} null, якщо перетворення незворотне
+     */
+    pixelsToFigure(pixelX, pixelY) {
+        // Щоб точку можна було тягнути мишею і після обертання чи спотворення простору
+        const inverseShape = Matrix.inverse(this.shapeMatrix());
+        if (inverseShape === null) return null;
+        const pixelsPerUnit = this.pixelsPerUnit();
+        return Vector.transform(pixelX / pixelsPerUnit, pixelY / pixelsPerUnit, inverseShape);
+    }
+
     /** Скільки пікселів в одному мм. */
     pixelsPerUnit() {
         return this.grid.pixelsPerCm / this.grid.cellSize;
@@ -108,7 +136,7 @@ class Scene {
     getRenderData() {
         const frame = this.frameMatrix();
         const pixelsPerUnit = this.pixelsPerUnit();
-        const shapeMatrix = Matrix.multiply(this.euclidMatrix, frame);
+        const shapeMatrix = this.shapeMatrix();
 
         const projectedPivot = Vector.project(this.pivot.x, this.pivot.y, frame);
         const overlays = this.shape.getOverlays ? this.shape.getOverlays() : [];
@@ -116,6 +144,7 @@ class Scene {
             shapePaths: this.shape.getTransformedPaths(shapeMatrix, pixelsPerUnit),
             overlays: overlays.map(overlay => ({
                 color: overlay.color,
+                lineWidth: overlay.lineWidth,
                 paths: overlay.paths.flatMap(path => Vector.transformPolyline(path, shapeMatrix, pixelsPerUnit))
             })),
             gridData: this.grid.getTransformedPaths(frame, pixelsPerUnit),

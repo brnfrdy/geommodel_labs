@@ -50,7 +50,7 @@ class CardioidControls {
 
     /** Запускає анімацію: параметр a ходить туди-назад між межами. */
     startAnimation() {
-        document.getElementById('btn_cardioid_animate').textContent = 'Зупинити анімацію';
+        document.getElementById('btn_cardioid_animate').textContent = 'Стоп';
         const nextFrame = () => {
             let radius = this.controller.getValue('c_radius') + this.animationDirection * CardioidControls.ANIMATION_STEP;
             if (radius >= CardioidControls.ANIMATION_MAX_RADIUS) {

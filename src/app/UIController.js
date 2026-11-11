@@ -4,11 +4,12 @@ class UIController {
     constructor(scene, renderer) {
         this.scene = scene;
         this.renderer = renderer;
-        this.pixelsPerCm = this.getValue('px_per_cm');
         this.pivotPixels = null;
         this.initialInputValues = [...document.querySelectorAll('.sidebar input')].map(input => ({
-            input, value: input.value, checked: input.checked
+            input, value: input.defaultValue, checked: input.defaultChecked
         }));
+        this.restoreInitialInputs();
+        this.pixelsPerCm = this.getValue('px_per_cm');
         this.figures = {
             plate: {
                 panelId: 'figure_plate',
@@ -20,7 +21,8 @@ class UIController {
                     this.getValue('d_centers')
                 )
             },
-            cardioid: new CardioidControls(this)
+            cardioid: new CardioidControls(this),
+            contour: new ContourControls(this)
         };
         this.activeFigure = this.figures[document.getElementById('figure_select').value];
         this.bindEvents();
@@ -65,6 +67,14 @@ class UIController {
         if (this.activeFigure.stop) this.activeFigure.stop();
     }
 
+    /** Повертає всім полям панелі значення з HTML. */
+    restoreInitialInputs() {
+        this.initialInputValues.forEach(field => {
+            field.input.value = field.value;
+            field.input.checked = field.checked;
+        });
+    }
+
     /** Читає число з поля; порожнє або некоректне поле дає 0. */
     getValue(id) {
         return parseFloat(document.getElementById(id).value) || 0;
@@ -93,11 +103,18 @@ class UIController {
         });
     }
 
-    /** Перетягування мишею: біля pivot переносить pivot, деінде зсуває перегляд. */
+    /**
+     * Перетягування мишею: біля pivot переносить pivot, на точці фігури - точку (якщо фігура це вміє:
+     * методи isOverPoint, grabPoint, dragPoint), деінде зсуває перегляд.
+     */
     bindCanvasDrag() {
         const canvas = this.renderer.canvas;
-        let mode = null; // 'pivot' | 'pan' | null
+        let mode = null; // 'pivot' | 'figure' | 'pan' | null
         let lastPoint = null;
+
+        const pixelPoint = (event) => this.renderer.screenToWorld(event.clientX, event.clientY);
+        const isOverFigurePoint = (event) => Boolean(this.activeFigure.isOverPoint && this.activeFigure.isOverPoint(pixelPoint(event)));
+        const grabFigurePoint = (event) => Boolean(this.activeFigure.grabPoint && this.activeFigure.grabPoint(pixelPoint(event)));
 
         const isOverPivot = (event) => {
             if (!this.pivotPixels || !document.getElementById('show_pivot').checked) return false;
@@ -115,18 +132,26 @@ class UIController {
         };
 
         canvas.addEventListener('pointerdown', (event) => {
-            mode = isOverPivot(event) ? 'pivot' : 'pan';
+            if (isOverPivot(event)) {
+                mode = 'pivot';
+            } else {
+                mode = grabFigurePoint(event) ? 'figure' : 'pan';
+            }
             lastPoint = this.renderer.clientToCanvas(event.clientX, event.clientY);
             canvas.setPointerCapture(event.pointerId);
             canvas.style.cursor = 'grabbing';
         });
         canvas.addEventListener('pointermove', (event) => {
             if (!mode) {
-                canvas.style.cursor = isOverPivot(event) ? 'grab' : 'default';
+                canvas.style.cursor = isOverPivot(event) || isOverFigurePoint(event) ? 'grab' : 'default';
                 return;
             }
             if (mode === 'pivot') {
                 movePivot(event);
+                return;
+            }
+            if (mode === 'figure') {
+                this.activeFigure.dragPoint(pixelPoint(event));
                 return;
             }
 
@@ -137,7 +162,7 @@ class UIController {
         });
         const release = (event) => {
             mode = null;
-            canvas.style.cursor = isOverPivot(event) ? 'grab' : 'default';
+            canvas.style.cursor = isOverPivot(event) || isOverFigurePoint(event) ? 'grab' : 'default';
         };
         canvas.addEventListener('pointerup', release);
         canvas.addEventListener('pointercancel', release);
@@ -152,11 +177,11 @@ class UIController {
 
     /** Повертає поля, перетворення й перегляд до початкових; вибрана вкладка лишається. */
     resetAll() {
-        this.initialInputValues.forEach(field => {
-            field.input.value = field.value;
-            field.input.checked = field.checked;
-        });
+        this.restoreInitialInputs();
         this.stopFigure();
+        Object.values(this.figures).forEach(figure => {
+            if (figure.reset) figure.reset();
+        });
         this.scene.reset();
         this.resetView();
         this.pixelsPerCm = this.getValue('px_per_cm');
