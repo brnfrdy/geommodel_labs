@@ -78,7 +78,7 @@ class CanvasRenderer {
 
         renderData.overlays.forEach(overlay => {
             context.strokeStyle = overlay.color;
-            context.lineWidth = 2;
+            context.lineWidth = overlay.lineWidth || 2;
             overlay.paths.forEach(path => this.drawPath(path));
         });
 
