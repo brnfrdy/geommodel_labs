@@ -17,7 +17,7 @@
                     <select id="figure_select">
                         <option value="plate">Деталь (ЛР1)</option>
                         <option value="cardioid">Кардіоїда (ЛР2)</option>
-                        <option value="contour">Яхта (ЛР3)</option>
+                        <option value="contour">Яхта (ЛР3–4)</option>
                     </select>
                 </label>
                 <label>Щільність (px/cm): <input type="number" id="px_per_cm" value="20"></label>
@@ -72,6 +72,15 @@
                     <label>X (мм): <input type="number" id="k_point_x" step="1" disabled></label>
                     <label>Y (мм): <input type="number" id="k_point_y" step="1" disabled></label>
                     <label>Вага w: <input type="number" id="k_weight" step="0.1" min="0" disabled></label>
+                    <label style="justify-content: flex-start; gap: 5px;">
+                        <input type="checkbox" id="k_smooth" disabled> Гладкість у вузлі
+                    </label>
+                </div>
+                <div class="hint">
+                    <span style="color: #2e9d3a;">●</span> реперна точка,
+                    <span style="color: #e02020;">○</span> вузлова точка,
+                    <span style="color: #e02020;">□</span> точка зламу;
+                    подвійний клік по вузлу вмикає або вимикає гладкість
                 </div>
                 <label>Яхта -> риба: <span id="k_morph_value">0%</span></label>
                 <input type="range" id="k_morph" class="wide" min="0" max="100" step="1" value="0">

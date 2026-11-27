@@ -166,6 +166,9 @@ class UIController {
         };
         canvas.addEventListener('pointerup', release);
         canvas.addEventListener('pointercancel', release);
+        canvas.addEventListener('dblclick', (event) => {
+            if (this.activeFigure.toggleSmoothAt) this.activeFigure.toggleSmoothAt(pixelPoint(event));
+        });
     }
 
     /** Ставить pivot у центр деталі з урахуванням її евклідових переміщень. */
