@@ -18,6 +18,7 @@
                         <option value="plate">Деталь (ЛР1)</option>
                         <option value="cardioid">Кардіоїда (ЛР2)</option>
                         <option value="contour">Яхта (ЛР3–4)</option>
+                        <option value="prism">Зірчаста призма (ЛР5)</option>
                     </select>
                 </label>
                 <label>Щільність (px/cm): <input type="number" id="px_per_cm" value="20"></label>
@@ -88,6 +89,49 @@
                 <button id="btn_contour_defaults">За замовчуванням</button>
             </div>
 
+            <div class="panel figure-panel" id="figure_prism">
+                <h3>Зірчаста призма</h3>
+                <label>Кількість променів: <input type="number" id="z_rays" value="5" min="3" max="12" step="1"></label>
+                <label>Зовнішній радіус (мм): <input type="number" id="z_outer" value="60" step="1"></label>
+                <label>Внутрішній радіус (мм): <input type="number" id="z_inner" value="25" step="1"></label>
+                <label>Висота (мм): <input type="number" id="z_height" value="40" step="1"></label>
+                <label>Масштаб: <input type="number" id="z_scale" value="1" step="0.1"></label>
+                <button id="btn_star_defaults">За замовчуванням</button>
+
+                <h3>Зсув і обертання</h3>
+                <label>dx: <input type="number" id="z_dx" value="100"></label>
+                <label>dy: <input type="number" id="z_dy" value="0"></label>
+                <label>dz: <input type="number" id="z_dz" value="100"></label>
+                <label>Кут X (deg): <input type="number" id="z_ax" value="0"></label>
+                <label>Кут Y (deg): <input type="number" id="z_ay" value="90"></label>
+                <label>Кут Z (deg): <input type="number" id="z_az" value="0"></label>
+                <button id="btn_star_move">Зсув і обертання</button>
+                <button id="btn_star_position_reset">Початкове положення</button>
+
+                <h3>Анімація</h3>
+                <label>Висота min: <input type="number" id="z_h_min" value="20"></label>
+                <label>Висота max: <input type="number" id="z_h_max" value="100"></label>
+                <label>Крок висоти: <input type="number" id="z_h_step" value="0.5" step="0.1"></label>
+                <label>Зсув за кадр dx: <input type="number" id="z_anim_dx" value="0.5" step="0.1"></label>
+                <label>Зсув за кадр dy: <input type="number" id="z_anim_dy" value="0" step="0.1"></label>
+                <label>Зсув за кадр dz: <input type="number" id="z_anim_dz" value="0" step="0.1"></label>
+                <label>Обертання за кадр X: <input type="number" id="z_anim_ax" value="0" step="0.1"></label>
+                <label>Обертання за кадр Y: <input type="number" id="z_anim_ay" value="1" step="0.1"></label>
+                <label>Обертання за кадр Z: <input type="number" id="z_anim_az" value="0" step="0.1"></label>
+                <button id="btn_star_animate">Анімація</button>
+
+                <h3>Триточкова перспектива на z = 0</h3>
+                <label>Кут α навколо X (deg): <input type="number" id="z_alpha" value="25"></label>
+                <label>Кут β навколо Y (deg): <input type="number" id="z_beta" value="-35"></label>
+                <label>Відстань до центру проекції d (мм): <input type="number" id="z_d" value="600" step="10" min="50"></label>
+                <div class="results">
+                    <div>Відстані до точок сходу (2.15):</div>
+                    <div>Xs = <span id="z_xs"></span>, Ys = <span id="z_ys"></span>, Zs = <span id="z_zs"></span></div>
+                </div>
+                <button id="btn_star_projection_defaults">Проекція за замовчуванням</button>
+            </div>
+
+            <div class="transforms-2d" id="transforms_2d">
             <div class="tabs">
                 <button class="tab-btn active" data-tab="tab_euclid">Евклідові</button>
                 <button class="tab-btn" data-tab="tab_affine">Афінні</button>
@@ -133,6 +177,7 @@
                 <label>w_0: <input type="number" id="p_w0" value="1000" step="0.1"></label>
                 <button id="btn_apply_proj">Застосувати</button>
             </div>
+            </div>
 
             <div class="panel">
                 <button id="btn_reset">Скинути</button>
@@ -143,15 +188,20 @@
     <script src="src/math/Matrix.js"></script>
     <script src="src/math/Vector.js"></script>
     <script src="src/math/Transformations.js"></script>
+    <script src="src/math/Matrix4.js"></script>
+    <script src="src/math/Transformations3D.js"></script>
     <script src="src/core/Shape.js"></script>
     <script src="src/core/Cardioid.js"></script>
     <script src="src/core/CurveContour.js"></script>
     <script src="src/core/ContourShapes.js"></script>
     <script src="src/core/Grid.js"></script>
     <script src="src/core/Scene.js"></script>
+    <script src="src/core/StarPrism.js"></script>
+    <script src="src/core/Scene3D.js"></script>
     <script src="src/render/CanvasRenderer.js"></script>
     <script src="src/app/CardioidControls.js"></script>
     <script src="src/app/ContourControls.js"></script>
+    <script src="src/app/StarPrismControls.js"></script>
     <script src="src/app/UIController.js"></script>
     <script src="src/app/main.js"></script>
 </body>
