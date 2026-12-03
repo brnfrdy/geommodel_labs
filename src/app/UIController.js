@@ -10,6 +10,7 @@ class UIController {
         }));
         this.restoreInitialInputs();
         this.pixelsPerCm = this.getValue('px_per_cm');
+        this.scene3dControls = new Scene3DControls(this);
         this.figures = {
             plate: {
                 panelId: 'figure_plate',
@@ -23,7 +24,8 @@ class UIController {
             },
             cardioid: new CardioidControls(this),
             contour: new ContourControls(this),
-            prism: new StarPrismControls(this)
+            prism: new StarPrismControls(this),
+            surface: new SurfaceControls(this)
         };
         this.activeFigure = this.figures[document.getElementById('figure_select').value];
         this.bindEvents();
@@ -58,6 +60,7 @@ class UIController {
         });
         // Двовимірні перетворення ЛР1 до тривимірного тіла не застосовуються
         document.getElementById('transforms_2d').classList.toggle('hidden', Boolean(this.activeFigure.is3D));
+        document.querySelectorAll('.panel-3d').forEach(panel => panel.classList.toggle('hidden', !this.activeFigure.is3D));
     }
 
     /** Ставить початок осей туди, де зручно дивитися на активну фігуру. */
