@@ -25,7 +25,8 @@ class UIController {
             cardioid: new CardioidControls(this),
             contour: new ContourControls(this),
             prism: new StarPrismControls(this),
-            surface: new SurfaceControls(this)
+            surface: new SurfaceControls(this),
+            fractal: new FractalControls(this)
         };
         this.activeFigure = this.figures[document.getElementById('figure_select').value];
         this.bindEvents();
