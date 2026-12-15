@@ -21,8 +21,10 @@ small { font-size: 11px; color: #666; }
 .figure-panel.active { display: flex; }
 select { font-size: 12px; padding: 2px; }
 input.wide { width: 100%; }
+input[type="text"] { width: 130px; font-family: Consolas, monospace; }
 .results { font-size: 12px; display: flex; flex-direction: column; gap: 3px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #eee; }
 .transforms-2d { display: flex; flex-direction: column; gap: 10px; }
 .transforms-2d.hidden { display: none; }
 .panel-3d.hidden { display: none; }
+.l-string { font-family: Consolas, monospace; word-break: break-all; }
 .hint { font-size: 11px; color: #666; margin: 5px 0; line-height: 1.4; }
