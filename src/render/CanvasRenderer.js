@@ -70,6 +70,13 @@ class CanvasRenderer {
         context.lineWidth = 2;
         renderData.gridData.axisY.forEach(path => this.drawPath(path));
 
+        // Вісь Z є лише у тривимірній сцені (ЛР5)
+        if (renderData.gridData.axisZ) {
+            context.strokeStyle = '#0000ff';
+            context.lineWidth = 2;
+            renderData.gridData.axisZ.forEach(path => this.drawPath(path));
+        }
+
         this.drawTicks(renderData.ticks);
 
         context.strokeStyle = '#0000ff';

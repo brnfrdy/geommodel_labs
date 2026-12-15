@@ -22,7 +22,8 @@ class UIController {
                 )
             },
             cardioid: new CardioidControls(this),
-            contour: new ContourControls(this)
+            contour: new ContourControls(this),
+            prism: new StarPrismControls(this)
         };
         this.activeFigure = this.figures[document.getElementById('figure_select').value];
         this.bindEvents();
@@ -55,6 +56,8 @@ class UIController {
         document.querySelectorAll('.figure-panel').forEach(panel => {
             panel.classList.toggle('active', panel.id === this.activeFigure.panelId);
         });
+        // Двовимірні перетворення ЛР1 до тривимірного тіла не застосовуються
+        document.getElementById('transforms_2d').classList.toggle('hidden', Boolean(this.activeFigure.is3D));
     }
 
     /** Ставить початок осей туди, де зручно дивитися на активну фігуру. */
@@ -117,7 +120,7 @@ class UIController {
         const grabFigurePoint = (event) => Boolean(this.activeFigure.grabPoint && this.activeFigure.grabPoint(pixelPoint(event)));
 
         const isOverPivot = (event) => {
-            if (!this.pivotPixels || !document.getElementById('show_pivot').checked) return false;
+            if (this.activeFigure.is3D || !this.pivotPixels || !document.getElementById('show_pivot').checked) return false;
             const canvasPoint = this.renderer.clientToCanvas(event.clientX, event.clientY);
             const screenPoint = this.renderer.toScreen(this.pivotPixels);
             return Math.hypot(canvasPoint.x - screenPoint.x, canvasPoint.y - screenPoint.y) <= 12;
@@ -173,6 +176,10 @@ class UIController {
 
     /** Ставить pivot у центр деталі з урахуванням її евклідових переміщень. */
     pivotToCenter() {
+        if (this.activeFigure.is3D) {
+            this.render();
+            return;
+        }
         const center = this.scene.getShapeCenter();
         this.setPivotInputs(center.x, center.y);
         this.updatePivotAndRender();
@@ -287,13 +294,17 @@ class UIController {
 
     /** Перебудовує лише фігуру й перемальовує; сітку не чіпає. */
     updateShapeAndRender() {
+        if (this.activeFigure.is3D) {
+            this.render();
+            return;
+        }
         this.scene.setShape(this.activeFigure.createShape());
         this.render();
     }
 
     /** Перебудовує фігуру й сітку з полів і перемальовує; перетворення не скидає. */
     updateGeometryAndRender() {
-        this.scene.setShape(this.activeFigure.createShape());
+        if (!this.activeFigure.is3D) this.scene.setShape(this.activeFigure.createShape());
         this.scene.updateGrid(this.getValue('px_per_cm'));
         // Беремо щільність із сітки, бо вона піднімає занадто мале значення до мінімуму
         const newPixelsPerCm = this.scene.grid.pixelsPerCm;
@@ -304,7 +315,9 @@ class UIController {
 
     /** Малює поточний стан сцени. */
     render() {
-        const renderData = this.scene.getRenderData();
+        const renderData = this.activeFigure.is3D
+            ? this.activeFigure.getRenderData(this.scene.pixelsPerUnit())
+            : this.scene.getRenderData();
         this.pivotPixels = renderData.pivot;
         this.renderer.draw(renderData);
     }
