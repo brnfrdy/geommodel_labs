@@ -79,10 +79,14 @@ class Scene3D {
         });
 
         const bodyMatrix = Matrix4.multiply(this.model, this.projection);
+        // Тіло ЛР5 - лише ребра, поверхня ЛР6 має кілька шарів різного кольору
+        const layers = this.body.getLayers
+            ? this.body.getLayers()
+            : [{ color: '#000000', lineWidth: 1.5, lines: this.body.getEdges() }];
         const pivot = Matrix4.project(this.pivot(), this.projection);
         return {
             shapePaths: [],
-            overlays: [{ color: '#000000', lineWidth: 1.5, paths: project(this.body.getEdges(), bodyMatrix) }],
+            overlays: layers.map(layer => ({ color: layer.color, lineWidth: layer.lineWidth, paths: project(layer.lines, bodyMatrix) })),
             gridData: {
                 grid: project(this.floorLines(), this.projection),
                 axisX: project(axis({ x: length, y: 0, z: 0 }), this.projection),

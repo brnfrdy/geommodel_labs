@@ -19,6 +19,7 @@
                         <option value="cardioid">Кардіоїда (ЛР2)</option>
                         <option value="contour">Яхта (ЛР3–4)</option>
                         <option value="prism">Зірчаста призма (ЛР5)</option>
+                        <option value="surface">Поверхня з контуром (ЛР6)</option>
                     </select>
                 </label>
                 <label>Щільність (px/cm): <input type="number" id="px_per_cm" value="20"></label>
@@ -98,16 +99,6 @@
                 <label>Масштаб: <input type="number" id="z_scale" value="1" step="0.1"></label>
                 <button id="btn_star_defaults">За замовчуванням</button>
 
-                <h3>Зсув і обертання</h3>
-                <label>dx: <input type="number" id="z_dx" value="100"></label>
-                <label>dy: <input type="number" id="z_dy" value="0"></label>
-                <label>dz: <input type="number" id="z_dz" value="100"></label>
-                <label>Кут X (deg): <input type="number" id="z_ax" value="0"></label>
-                <label>Кут Y (deg): <input type="number" id="z_ay" value="90"></label>
-                <label>Кут Z (deg): <input type="number" id="z_az" value="0"></label>
-                <button id="btn_star_move">Зсув і обертання</button>
-                <button id="btn_star_position_reset">Початкове положення</button>
-
                 <h3>Анімація</h3>
                 <label>Висота min: <input type="number" id="z_h_min" value="20"></label>
                 <label>Висота max: <input type="number" id="z_h_max" value="100"></label>
@@ -119,7 +110,44 @@
                 <label>Обертання за кадр Y: <input type="number" id="z_anim_ay" value="1" step="0.1"></label>
                 <label>Обертання за кадр Z: <input type="number" id="z_anim_az" value="0" step="0.1"></label>
                 <button id="btn_star_animate">Анімація</button>
+            </div>
 
+            <div class="panel figure-panel" id="figure_surface">
+                <h3>Наполовину еліпсоїд, наполовину куля</h3>
+                <label>Радіус a (мм): <input type="number" id="f_radius" value="40" step="1"></label>
+                <label>Коефіцієнт верхньої половини k: <input type="number" id="f_stretch" value="2" step="0.1"></label>
+                <label>Крок UV-сітки (deg): <input type="number" id="f_mesh" value="10" min="2" step="1"></label>
+                <button id="btn_surface_defaults">За замовчуванням</button>
+
+                <h3>Контур (яхта з ЛР3)</h3>
+                <label style="justify-content: flex-start; gap: 5px;">
+                    <input type="checkbox" id="f_show_contour" checked> Нанести контур
+                </label>
+                <label>Зсув ΔU (deg): <input type="number" id="f_du" value="-55" step="1"></label>
+                <label>Зсув ΔV (deg): <input type="number" id="f_dv" value="0" step="1"></label>
+                <label>Поворот контуру (deg): <input type="number" id="f_angle" value="0" step="1"></label>
+                <label>Масштаб контуру: <input type="number" id="f_scale" value="0.12" step="0.01"></label>
+
+                <h3>Анімація</h3>
+                <label>k min: <input type="number" id="f_k_min" value="1" step="0.1"></label>
+                <label>k max: <input type="number" id="f_k_max" value="3" step="0.1"></label>
+                <label>Крок k: <input type="number" id="f_k_step" value="0.01" step="0.01"></label>
+                <button id="btn_surface_animate">Анімація</button>
+            </div>
+
+            <div class="panel panel-3d">
+                <h3>Зсув і обертання</h3>
+                <label>dx: <input type="number" id="z_dx" value="100"></label>
+                <label>dy: <input type="number" id="z_dy" value="0"></label>
+                <label>dz: <input type="number" id="z_dz" value="100"></label>
+                <label>Кут X (deg): <input type="number" id="z_ax" value="0"></label>
+                <label>Кут Y (deg): <input type="number" id="z_ay" value="90"></label>
+                <label>Кут Z (deg): <input type="number" id="z_az" value="0"></label>
+                <button id="btn_move_3d">Зсув і обертання</button>
+                <button id="btn_position_reset_3d">Початкове положення</button>
+            </div>
+
+            <div class="panel panel-3d">
                 <h3>Триточкова перспектива на z = 0</h3>
                 <label>Кут α навколо X (deg): <input type="number" id="z_alpha" value="25"></label>
                 <label>Кут β навколо Y (deg): <input type="number" id="z_beta" value="-35"></label>
@@ -128,7 +156,7 @@
                     <div>Відстані до точок сходу (2.15):</div>
                     <div>Xs = <span id="z_xs"></span>, Ys = <span id="z_ys"></span>, Zs = <span id="z_zs"></span></div>
                 </div>
-                <button id="btn_star_projection_defaults">Проекція за замовчуванням</button>
+                <button id="btn_projection_defaults_3d">Проекція за замовчуванням</button>
             </div>
 
             <div class="transforms-2d" id="transforms_2d">
@@ -198,10 +226,13 @@
     <script src="src/core/Scene.js"></script>
     <script src="src/core/StarPrism.js"></script>
     <script src="src/core/Scene3D.js"></script>
+    <script src="src/core/HalfEllipsoidSurface.js"></script>
     <script src="src/render/CanvasRenderer.js"></script>
     <script src="src/app/CardioidControls.js"></script>
     <script src="src/app/ContourControls.js"></script>
+    <script src="src/app/Scene3DControls.js"></script>
     <script src="src/app/StarPrismControls.js"></script>
+    <script src="src/app/SurfaceControls.js"></script>
     <script src="src/app/UIController.js"></script>
     <script src="src/app/main.js"></script>
 </body>
